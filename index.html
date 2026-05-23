@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Model Interpreter's Desk — Module 3 | Nexford University</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #F4F7F2;
+  --white:    #FFFFFF;
+  --ink:      #0F1C0C;
+  --ink-2:    #2D3B2A;
+  --ink-3:    #637060;
+  --ink-4:    #A0ADA0;
+  --border:   #D8E0D5;
+  --green:    #15803D;
+  --green-d:  #14532D;
+  --green-l:  #DCFCE7;
+  --green-m:  #86EFAC;
+  --green-x:  #F0FDF4;
+  --yellow:   #FFE600;
+  --red:      #B91C1C;
+  --red-l:    #FEE2E2;
+  --red-m:    #FCA5A5;
+  --amber:    #B45309;
+  --amber-l:  #FEF3C7;
+  --amber-m:  #FCD34D;
+  --blue:     #1D4ED8;
+  --blue-l:   #DBEAFE;
+  --shadow:   0 2px 8px rgba(15,28,12,.07), 0 1px 2px rgba(15,28,12,.05);
+  --shadow-md:0 4px 18px rgba(15,28,12,.09), 0 2px 6px rgba(15,28,12,.06);
+  --r:        12px;
+  --r-sm:     8px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ── TOP HEADER ── */
+.desk-header{
+  background:var(--green-d);
+  color:var(--white);
+  padding:0 40px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  height:64px;
+  position:sticky;top:0;z-index:200;
+}
+.dh-left{display:flex;flex-direction:column;gap:2px;}
+.dh-title{
+  font-size:17px;font-weight:800;letter-spacing:-.02em;
+  display:flex;align-items:center;gap:10px;
+}
+.dh-title span{color:var(--yellow);}
+.dh-desk-tag{
+  font-family:'DM Mono',monospace;
+  font-size:9px;letter-spacing:.18em;text-transform:uppercase;
+  color:rgba(255,255,255,.45);
+}
+.dh-right{
+  font-family:'DM Mono',monospace;
+  font-size:11px;color:rgba(255,255,255,.55);
+  letter-spacing:.06em;text-transform:uppercase;
+}
+
+/* ── CASE TABS PROGRESS ── */
+.case-tabs{
+  background:var(--white);
+  border-bottom:2px solid var(--border);
+  padding:0 40px;
+  display:flex;
+  overflow-x:auto;
+  -ms-overflow-style:none;scrollbar-width:none;
+}
+.case-tabs::-webkit-scrollbar{display:none;}
+.case-tab{
+  display:flex;align-items:center;gap:8px;
+  padding:14px 18px;
+  font-size:12px;font-weight:600;
+  color:var(--ink-4);
+  border-bottom:3px solid transparent;
+  white-space:nowrap;
+  transition:all .2s;
+  cursor:default;
+}
+.case-tab .ct-num{
+  font-family:'DM Mono',monospace;
+  font-size:10px;font-weight:500;
+  background:var(--border);
+  color:var(--ink-3);
+  padding:2px 7px;border-radius:20px;
+  letter-spacing:.05em;
+  transition:all .2s;
+}
+.case-tab.active{color:var(--green);border-bottom-color:var(--green);}
+.case-tab.active .ct-num{background:var(--green-l);color:var(--green);}
+.case-tab.done{color:var(--green-d);}
+.case-tab.done .ct-num{background:var(--green-l);color:var(--green-d);}
+
+/* ── LAYOUT ── */
+.main{max-width:860px;margin:0 auto;padding:36px 24px 80px;}
+.screen{display:none;}
+.screen.active{display:block;}
+
+/* ── CASE HEADER ── */
+.case-hdr{
+  display:flex;align-items:flex-start;
+  gap:0;margin-bottom:28px;
+}
+.case-number-block{
+  background:var(--green-d);
+  color:var(--white);
+  border-radius:var(--r) 0 0 var(--r);
+  padding:18px 20px;
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;min-width:88px;
+  flex-shrink:0;
+}
+.cnh-label{
+  font-family:'DM Mono',monospace;
+  font-size:9px;letter-spacing:.15em;text-transform:uppercase;
+  color:rgba(255,255,255,.55);margin-bottom:4px;
+}
+.cnh-num{
+  font-size:32px;font-weight:800;
+  font-family:'DM Mono',monospace;
+  line-height:1;color:var(--yellow);
+}
+.case-title-block{
+  background:var(--green-x);
+  border:1px solid var(--green-m);
+  border-left:none;
+  border-radius:0 var(--r) var(--r) 0;
+  padding:18px 24px;
+  flex:1;
+}
+.ctb-type{
+  font-family:'DM Mono',monospace;
+  font-size:10px;font-weight:500;
+  color:var(--green);letter-spacing:.1em;text-transform:uppercase;
+  margin-bottom:4px;
+}
+.ctb-title{
+  font-size:20px;font-weight:800;
+  color:var(--ink);letter-spacing:-.02em;
+  margin-bottom:4px;
+}
+.ctb-desc{font-size:13px;color:var(--ink-3);line-height:1.6;}
+
+/* ── CARD ── */
+.card{
+  background:var(--white);
+  border-radius:var(--r);
+  border:1px solid var(--border);
+  padding:28px 32px;
+  margin-bottom:20px;
+  box-shadow:var(--shadow);
+}
+.card-label{
+  font-family:'DM Mono',monospace;
+  font-size:10px;font-weight:500;
+  color:var(--ink-3);letter-spacing:.1em;
+  text-transform:uppercase;margin-bottom:10px;
+}
+
+/* ── COEFFICIENT TABLE ── */
+.coeff-table-wrap{overflow-x:auto;border-radius:var(--r-sm);border:1px solid var(--border);}
+.coeff-table{width:100%;border-collapse:collapse;font-family:'DM Mono',monospace;font-size:13px;}
+.coeff-table thead th{
+  background:var(--green-d);color:var(--white);
+  padding:10px 16px;text-align:left;
+  font-size:10px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;
+}
+.coeff-table tbody tr{border-bottom:1px solid var(--border);}
+.coeff-table tbody tr:last-child{border-bottom:none;}
+.coeff-table tbody tr:nth-child(even){background:#FAFCFA;}
+.coeff-table tbody td{padding:11px 16px;vertical-align:middle;}
+.coeff-val{
+  display:inline-flex;align-items:center;gap:6px;
+  font-weight:700;font-size:14px;
+}
+.coeff-val.pos{color:var(--red);}
+.coeff-val.neg{color:var(--blue);}
+.coeff-bar-wrap{display:flex;align-items:center;gap:8px;margin-top:4px;}
+.coeff-bar{height:6px;border-radius:3px;}
+.coeff-bar.pos{background:var(--red);}
+.coeff-bar.neg{background:var(--blue);}
+.var-name{font-weight:600;color:var(--ink-2);font-size:13px;}
+
+/* ── DECISION TREE SVG ── */
+.dtree-outer{
+  overflow-x:auto;
+  border-radius:var(--r-sm);
+  border:1px solid var(--border);
+  background:var(--bg);
+  padding:20px 16px;
+  margin:16px 0;
+}
+.dtree-outer svg{display:block;max-width:100%;}
+
+/* ── CONFUSION MATRIX ── */
+.cm-wrap{margin:16px 0;}
+.cm-grid{
+  display:grid;
+  grid-template-columns:170px 1fr 1fr;
+  grid-template-rows:auto 1fr 1fr;
+  gap:4px;
+  max-width:520px;
+}
+.cm-corner{background:transparent;}
+.cm-col-hdr{
+  background:var(--green-d);color:var(--white);
+  padding:10px 12px;border-radius:var(--r-sm);
+  font-size:12px;font-weight:700;text-align:center;
+  font-family:'DM Mono',monospace;letter-spacing:.03em;
+}
+.cm-row-hdr{
+  background:var(--green-d);color:var(--white);
+  padding:12px 14px;border-radius:var(--r-sm);
+  font-size:12px;font-weight:700;
+  display:flex;align-items:center;
+  font-family:'DM Mono',monospace;
+}
+.cm-cell{
+  padding:16px 12px;border-radius:var(--r-sm);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border:2px solid transparent;
+  text-align:center;
+}
+.cm-cell.tp{background:var(--green-l);border-color:var(--green-m);}
+.cm-cell.fn{background:var(--red-l);border-color:var(--red-m);}
+.cm-cell.fp{background:var(--amber-l);border-color:var(--amber-m);}
+.cm-cell.tn{background:var(--green-l);border-color:var(--green-m);}
+.cm-val{font-size:32px;font-weight:800;font-family:'DM Mono',monospace;line-height:1;margin-bottom:4px;}
+.cm-cell.tp .cm-val{color:var(--green);}
+.cm-cell.fn .cm-val{color:var(--red);}
+.cm-cell.fp .cm-val{color:var(--amber);}
+.cm-cell.tn .cm-val{color:var(--green-d);}
+.cm-tag{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;font-family:'DM Mono',monospace;}
+.cm-cell.tp .cm-tag{color:var(--green);}
+.cm-cell.fn .cm-tag{color:var(--red);}
+.cm-cell.fp .cm-tag{color:var(--amber);}
+.cm-cell.tn .cm-tag{color:var(--green-d);}
+
+/* ── OPTIONS ── */
+.opts{display:flex;flex-direction:column;gap:9px;margin:12px 0;}
+.opt{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:13px 16px;
+  border:2px solid var(--border);border-radius:var(--r-sm);
+  background:var(--white);cursor:pointer;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:14px;color:var(--ink);text-align:left;width:100%;
+  transition:all .15s;line-height:1.5;
+}
+.opt:hover:not(:disabled){border-color:var(--green);background:var(--green-x);}
+.opt:disabled{cursor:default;}
+.opt.sel{border-color:var(--green);background:var(--green-x);}
+.opt.correct{border-color:var(--green);background:var(--green-l);}
+.opt.incorrect{border-color:var(--red);background:var(--red-l);}
+.opt.show-c{border-color:var(--green);background:var(--green-l);}
+.opt-ltr{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:26px;height:26px;border-radius:50%;
+  background:var(--border);
+  font-size:11px;font-weight:700;
+  font-family:'DM Mono',monospace;
+  flex-shrink:0;margin-top:1px;
+}
+.opt.correct .opt-ltr{background:var(--green);color:var(--white);}
+.opt.incorrect .opt-ltr{background:var(--red);color:var(--white);}
+.opt.show-c .opt-ltr{background:var(--green);color:var(--white);}
+
+/* ── SUB QUESTION ── */
+.sq{
+  font-size:15px;font-weight:700;color:var(--ink);
+  margin:20px 0 10px;
+  display:flex;align-items:baseline;gap:10px;line-height:1.4;
+}
+.sq-n{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:24px;height:24px;border-radius:50%;
+  background:var(--green);color:var(--white);
+  font-family:'DM Mono',monospace;font-size:11px;font-weight:700;
+  flex-shrink:0;
+}
+
+/* ── FEEDBACK ── */
+.fb{
+  padding:14px 18px;border-radius:var(--r-sm);
+  font-size:13px;line-height:1.65;
+  display:none;margin-top:12px;
+}
+.fb.show{display:block;}
+.fb.ok {background:var(--green-l);border-left:4px solid var(--green);color:#14532D;}
+.fb.err{background:var(--red-l);border-left:4px solid var(--red);color:#7F1D1D;}
+.fb.info{background:var(--blue-l);border-left:4px solid var(--blue);color:#1E3A8A;}
+.fb.warn{background:var(--amber-l);border-left:4px solid var(--amber-m);color:#78350F;}
+
+/* ── APPLICANT CARDS (Case 2) ── */
+.applicant-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin:16px 0;}
+.applicant-card{
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:var(--r-sm);
+  padding:16px;
+}
+.ac-title{
+  font-family:'DM Mono',monospace;font-size:10px;font-weight:500;
+  color:var(--green);letter-spacing:.1em;text-transform:uppercase;
+  margin-bottom:10px;
+}
+.ac-stat{font-size:13px;color:var(--ink-2);line-height:1.65;}
+.ac-stat strong{color:var(--ink);}
+.ac-select{
+  width:100%;margin-top:12px;
+  padding:8px 12px;
+  border:2px solid var(--border);border-radius:var(--r-sm);
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:600;
+  color:var(--ink);background:var(--white);cursor:pointer;outline:none;
+  appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23637060' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;padding-right:32px;
+  transition:border-color .15s;
+}
+.ac-select:focus{border-color:var(--green);}
+.ac-select.correct{border-color:var(--green);background-color:var(--green-l);}
+.ac-select.incorrect{border-color:var(--red);background-color:var(--red-l);}
+.ac-path{
+  margin-top:10px;padding:10px 12px;
+  background:var(--white);border-radius:var(--r-sm);
+  font-size:12px;color:var(--ink-3);line-height:1.6;
+  border:1px solid var(--border);
+  display:none;
+}
+.ac-path.show{display:block;}
+
+/* ── TEXTAREA ── */
+.ta-wrap{position:relative;margin:14px 0;}
+textarea{
+  width:100%;min-height:130px;
+  padding:14px 16px;
+  border:2px solid var(--border);border-radius:var(--r-sm);
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;
+  color:var(--ink);line-height:1.7;resize:vertical;outline:none;
+  background:var(--white);transition:border-color .15s;
+}
+textarea:focus{border-color:var(--green);}
+textarea::placeholder{color:var(--ink-4);}
+.wc{text-align:right;font-family:'DM Mono',monospace;font-size:11px;color:var(--ink-4);margin-top:5px;}
+
+/* ── MODEL ANSWER BOX ── */
+.model-ans{
+  background:var(--green-x);
+  border:1px solid var(--green-m);
+  border-radius:var(--r-sm);
+  padding:20px;margin-top:14px;
+  display:none;
+}
+.model-ans.show{display:block;}
+.ma-label{
+  font-family:'DM Mono',monospace;
+  font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--green);margin-bottom:10px;
+}
+.ma-text{
+  font-size:14px;line-height:1.75;color:var(--ink);
+  padding:14px 16px;background:var(--white);
+  border-radius:var(--r-sm);border:1px solid var(--green-m);
+  margin-bottom:12px;
+}
+.ma-moves{margin-top:12px;}
+.ma-move-label{
+  font-family:'DM Mono',monospace;
+  font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--green);margin-bottom:8px;
+}
+.ma-move{
+  display:flex;gap:8px;align-items:flex-start;
+  padding:9px 12px;background:var(--white);
+  border-radius:var(--r-sm);border-left:3px solid var(--green);
+  font-size:13px;color:var(--ink-2);line-height:1.5;
+  margin-bottom:7px;
+}
+
+/* ── BUTTONS ── */
+.btn-row{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap;align-items:center;}
+.btn{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:11px 22px;border-radius:var(--r-sm);border:none;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:14px;font-weight:700;
+  cursor:pointer;transition:all .15s;white-space:nowrap;
+}
+.btn-green{background:var(--green);color:var(--white);}
+.btn-green:hover:not(:disabled){background:#166534;box-shadow:0 4px 14px rgba(21,128,61,.35);transform:translateY(-1px);}
+.btn-green:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none;}
+.btn-outline{background:transparent;color:var(--ink);border:2px solid var(--border);}
+.btn-outline:hover{border-color:var(--ink);background:var(--bg);}
+.btn-yellow{background:var(--yellow);color:var(--ink);}
+.btn-yellow:hover{background:#F0D800;box-shadow:0 4px 14px rgba(255,230,0,.35);transform:translateY(-1px);}
+
+/* ── WELCOME ── */
+.welcome-hero{
+  background:var(--green-d);color:var(--white);
+  border-radius:var(--r);padding:48px 44px 40px;
+  margin-bottom:20px;position:relative;overflow:hidden;
+}
+.welcome-hero::before{
+  content:'';position:absolute;
+  right:-80px;bottom:-80px;
+  width:300px;height:300px;
+  background:var(--yellow);border-radius:50%;opacity:.08;pointer-events:none;
+}
+.wh-eyebrow{
+  font-family:'DM Mono',monospace;
+  font-size:11px;font-weight:500;
+  color:var(--yellow);letter-spacing:.12em;text-transform:uppercase;
+  margin-bottom:14px;
+}
+.welcome-hero h1{
+  font-size:36px;font-weight:800;line-height:1.15;
+  letter-spacing:-.03em;margin-bottom:14px;
+}
+.welcome-hero h1 em{color:var(--yellow);font-style:normal;}
+.welcome-hero p{
+  font-size:15px;color:rgba(255,255,255,.7);
+  line-height:1.7;max-width:520px;margin-bottom:32px;
+}
+.case-preview{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:32px;}
+.cp-chip{
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.15);
+  border-radius:var(--r-sm);
+  padding:10px 14px;
+  display:flex;align-items:center;gap:10px;
+}
+.cp-num{
+  font-family:'DM Mono',monospace;
+  font-size:11px;font-weight:500;
+  color:var(--yellow);letter-spacing:.05em;
+}
+.cp-name{font-size:12px;font-weight:600;color:rgba(255,255,255,.85);}
+
+/* ── HIGHLIGHT ── */
+.hl{background:var(--yellow);padding:1px 5px;border-radius:3px;font-weight:700;color:var(--ink);}
+
+/* ── CALLOUT ── */
+.callout{
+  border-left:4px solid var(--green);
+  background:var(--green-x);
+  border-radius:0 var(--r-sm) var(--r-sm) 0;
+  padding:14px 18px;font-size:14px;line-height:1.7;
+  color:var(--ink-2);margin:14px 0;
+}
+.callout strong{color:var(--ink);}
+
+/* ── SCORECARD ── */
+.score-banner{
+  background:var(--green-d);color:var(--white);
+  border-radius:var(--r);padding:36px 40px;
+  margin-bottom:22px;
+  display:flex;align-items:center;gap:32px;
+}
+.sb-score{
+  display:flex;flex-direction:column;align-items:center;
+  background:rgba(255,255,255,.1);
+  border-radius:var(--r);padding:20px 28px;flex-shrink:0;
+}
+.sb-pct{
+  font-size:56px;font-weight:800;
+  font-family:'DM Mono',monospace;
+  color:var(--yellow);line-height:1;
+}
+.sb-pts{font-family:'DM Mono',monospace;font-size:12px;color:rgba(255,255,255,.55);margin-top:4px;}
+.sb-copy h2{font-size:22px;font-weight:800;margin-bottom:6px;letter-spacing:-.02em;}
+.sb-copy p{font-size:14px;color:rgba(255,255,255,.7);line-height:1.65;}
+.case-result{
+  display:flex;align-items:center;gap:14px;
+  padding:14px 18px;
+  background:var(--white);border-radius:var(--r-sm);
+  border:1px solid var(--border);margin-bottom:10px;
+}
+.cr-icon{font-size:20px;flex-shrink:0;}
+.cr-info{flex:1;}
+.cr-name{font-size:14px;font-weight:700;color:var(--ink);margin-bottom:2px;}
+.cr-detail{font-size:12px;color:var(--ink-3);}
+.cr-score{
+  font-family:'DM Mono',monospace;font-size:14px;font-weight:700;
+  padding-left:14px;flex-shrink:0;
+}
+.cr-score.p{color:var(--green);}
+.cr-score.w{color:var(--amber);}
+.cr-score.f{color:var(--red);}
+.revisit{
+  background:var(--white);border:1px solid var(--border);
+  border-radius:var(--r);padding:24px 28px;
+  margin-bottom:20px;display:none;
+}
+.revisit.show{display:block;}
+.ri{
+  display:flex;gap:8px;
+  padding:9px 14px;
+  border-left:3px solid var(--yellow);
+  background:var(--amber-l);border-radius:0 var(--r-sm) var(--r-sm) 0;
+  font-size:13px;color:var(--ink-2);line-height:1.5;
+  margin-bottom:7px;
+}
+
+/* ── QBAR ── */
+.qbar{display:flex;gap:6px;margin-bottom:14px;}
+.qd{height:6px;border-radius:3px;background:var(--border);transition:all .2s;}
+.qd.w24{width:24px;}
+.qd.active{background:var(--green);width:36px;}
+.qd.done{background:var(--green);}
+.qd.wrong{background:var(--red);}
+
+/* ── HR ── */
+hr{border:none;border-top:1px solid var(--border);margin:20px 0;}
+
+/* ── FINAL STATION HDR ── */
+.final-hdr{
+  background:var(--green-x);
+  border:1px solid var(--green-m);
+  border-radius:var(--r);
+  padding:20px 24px;
+  margin-bottom:20px;
+  display:flex;align-items:center;gap:14px;
+}
+.fh-icon{font-size:32px;}
+.fh-label{font-family:'DM Mono',monospace;font-size:10px;color:var(--green);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px;}
+.fh-title{font-size:18px;font-weight:800;color:var(--ink);letter-spacing:-.02em;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:640px){
+  .desk-header{padding:0 16px;height:56px;}
+  .dh-title{font-size:14px;}
+  .case-tabs{padding:0 16px;}
+  .main{padding:20px 14px 60px;}
+  .card{padding:20px;}
+  .welcome-hero{padding:28px 22px 24px;}
+  .welcome-hero h1{font-size:24px;}
+  .case-hdr{flex-direction:column;}
+  .case-number-block{border-radius:var(--r) var(--r) 0 0;flex-direction:row;gap:10px;min-width:auto;}
+  .case-title-block{border-radius:0 0 var(--r) var(--r);border-left:1px solid var(--green-m);border-top:none;}
+  .cm-grid{grid-template-columns:110px 1fr 1fr;}
+  .score-banner{flex-direction:column;align-items:flex-start;gap:16px;padding:24px;}
+  .sb-pct{font-size:42px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ── DESK HEADER ── -->
+<header class="desk-header">
+  <div class="dh-left">
+    <div class="dh-title">
+      Nexford <span>University</span>
+      <span style="font-family:'DM Mono',monospace;font-size:11px;color:rgba(255,255,255,.35);font-weight:400;">BAN3200 · Module 3</span>
+    </div>
+    <div class="dh-desk-tag">The Model Interpreter's Desk</div>
+  </div>
+  <div class="dh-right">Predictive Models</div>
+</header>
+
+<!-- ── CASE PROGRESS TABS ── -->
+<nav class="case-tabs" id="caseTabs">
+  <div class="case-tab" id="tab-c1"><span class="ct-num">CASE 01</span>Logistic Regression</div>
+  <div class="case-tab" id="tab-c2"><span class="ct-num">CASE 02</span>Decision Tree</div>
+  <div class="case-tab" id="tab-c3"><span class="ct-num">CASE 03</span>Confusion Matrix</div>
+  <div class="case-tab" id="tab-final"><span class="ct-num">FINAL</span>Model Selection</div>
+</nav>
+
+<div class="main">
+
+<!-- ══════════════════════════════════════
+     WELCOME
+══════════════════════════════════════ -->
+<div id="sc-welcome" class="screen active">
+  <div class="welcome-hero">
+    <div class="wh-eyebrow">Module 3 · Scenario Simulation</div>
+    <h1>The Model<br><em>Interpreter's Desk</em></h1>
+    <p>Three case files have arrived on your desk. Your job: take raw model outputs produced by the data science team and interpret them for business stakeholders — correctly, clearly, and using the right analytical vocabulary.</p>
+    <div class="case-preview">
+      <div class="cp-chip"><span class="cp-num">CASE 01</span><span class="cp-name">Logistic Regression — Subscription Churn</span></div>
+      <div class="cp-chip"><span class="cp-num">CASE 02</span><span class="cp-name">Decision Tree — Loan Approval</span></div>
+      <div class="cp-chip"><span class="cp-num">CASE 03</span><span class="cp-name">Confusion Matrix — Model Performance</span></div>
+      <div class="cp-chip"><span class="cp-num">FINAL</span><span class="cp-name">Model Selection Recommendation</span></div>
+    </div>
+    <button class="btn btn-yellow" onclick="go('c1')">Open Case 01 →</button>
+  </div>
+  <div class="card" style="border-left:4px solid var(--green);">
+    <p style="font-size:13px;color:var(--ink-2);line-height:1.65;"><strong style="color:var(--ink);">How to use this simulation:</strong> Each case presents model output you would receive from a data scientist. Read it, then answer questions about what it means — and what to tell the business. Questions 4 in Case 1 and Question 5 in Case 3 are translation exercises: write your answer, then compare to the model response. A full score summary appears at the end.</p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     CASE 1 — LOGISTIC REGRESSION
+══════════════════════════════════════ -->
+<div id="sc-c1" class="screen">
+  <div class="case-hdr">
+    <div class="case-number-block"><div class="cnh-label">Case</div><div class="cnh-num">01</div></div>
+    <div class="case-title-block">
+      <div class="ctb-type">Logistic Regression · Binary Classification</div>
+      <div class="ctb-title">Subscription Churn Prediction</div>
+      <div class="ctb-desc">The data science team has trained a logistic regression model to predict which customers will cancel their subscription. Review the model output below.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Model Output — Churn Prediction Coefficients</div>
+    <div class="callout" style="margin-bottom:16px;">
+      <strong>What you're looking at:</strong> Each coefficient shows how strongly a variable influences the probability of churn. A <strong class="hl">positive value</strong> increases churn probability. A <span style="background:var(--blue-l);color:var(--blue);padding:1px 5px;border-radius:3px;font-weight:700;">negative value</span> decreases churn probability. The larger the magnitude, the stronger the influence.
+    </div>
+    <div class="coeff-table-wrap">
+      <table class="coeff-table">
+        <thead><tr><th>Variable</th><th>Coefficient</th><th>Direction</th><th>Visual Strength</th></tr></thead>
+        <tbody id="coeffTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="qbar" id="c1qbar">
+      <div class="qd w24 active" id="c1qd1"></div>
+      <div class="qd w24" id="c1qd2"></div>
+      <div class="qd w24" id="c1qd3"></div>
+      <div class="qd w24" id="c1qd4"></div>
+    </div>
+    <div id="c1QuestionArea"></div>
+    <div id="c1Feedback" class="fb"></div>
+    <div class="btn-row">
+      <button class="btn btn-green" id="c1Btn" onclick="submitC1Q()">Confirm Answer</button>
+      <button class="btn btn-outline" id="c1QNext" style="display:none" onclick="nextC1Q()">Next Question →</button>
+      <button class="btn btn-outline" id="c1CaseNext" style="display:none" onclick="go('c2')">Open Case 02 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     CASE 2 — DECISION TREE
+══════════════════════════════════════ -->
+<div id="sc-c2" class="screen">
+  <div class="case-hdr">
+    <div class="case-number-block"><div class="cnh-label">Case</div><div class="cnh-num">02</div></div>
+    <div class="case-title-block">
+      <div class="ctb-type">Decision Tree · Nonparametric Classification</div>
+      <div class="ctb-title">Bank Loan Approval Model</div>
+      <div class="ctb-desc">The bank's data science team has built a decision tree to automate loan application decisions. Study the tree structure, then trace three applicant profiles through it.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Decision Tree Structure — Loan Approval</div>
+    <div class="callout" style="margin-bottom:16px;">
+      <strong>How to read this tree:</strong> Start at the root node (top). Follow the YES or NO branch at each decision point. The leaf node you arrive at is the model's prediction. Each path is fully visible — this is what the module calls <em>transparency</em>.
+    </div>
+    <div class="dtree-outer">
+      <svg viewBox="0 0 800 320" xmlns="http://www.w3.org/2000/svg" style="min-width:580px;width:100%">
+        <!-- Connecting lines -->
+        <line x1="400" y1="62" x2="200" y2="128" stroke="#15803D" stroke-width="2.5"/>
+        <line x1="400" y1="62" x2="600" y2="128" stroke="#15803D" stroke-width="2.5"/>
+        <line x1="200" y1="192" x2="100" y2="252" stroke="#15803D" stroke-width="2"/>
+        <line x1="200" y1="192" x2="305" y2="252" stroke="#15803D" stroke-width="2"/>
+        <line x1="600" y1="192" x2="497" y2="252" stroke="#15803D" stroke-width="2"/>
+        <line x1="600" y1="192" x2="704" y2="252" stroke="#15803D" stroke-width="2"/>
+        <!-- Branch labels -->
+        <text x="278" y="103" text-anchor="middle" font-size="12" font-weight="700" fill="#15803D" font-family="'DM Mono',monospace">YES</text>
+        <text x="524" y="103" text-anchor="middle" font-size="12" font-weight="700" fill="#B91C1C" font-family="'DM Mono',monospace">NO</text>
+        <text x="128" y="232" text-anchor="middle" font-size="11" font-weight="700" fill="#15803D" font-family="'DM Mono',monospace">YES</text>
+        <text x="266" y="232" text-anchor="middle" font-size="11" font-weight="700" fill="#B91C1C" font-family="'DM Mono',monospace">NO</text>
+        <text x="530" y="232" text-anchor="middle" font-size="11" font-weight="700" fill="#15803D" font-family="'DM Mono',monospace">YES</text>
+        <text x="676" y="232" text-anchor="middle" font-size="11" font-weight="700" fill="#B91C1C" font-family="'DM Mono',monospace">NO</text>
+        <!-- Root node -->
+        <rect x="268" y="4" width="264" height="58" rx="10" fill="#ECFDF5" stroke="#15803D" stroke-width="2.5"/>
+        <text x="400" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#14532D" font-family="'Plus Jakarta Sans',sans-serif">ROOT NODE</text>
+        <text x="400" y="47" text-anchor="middle" font-size="14" font-weight="700" fill="#14532D" font-family="'Plus Jakarta Sans',sans-serif">Credit Score &gt; 650?</text>
+        <!-- L2 Left -->
+        <rect x="90" y="128" width="220" height="64" rx="10" fill="#ECFDF5" stroke="#15803D" stroke-width="2"/>
+        <text x="200" y="152" text-anchor="middle" font-size="11" font-weight="600" fill="#637060" font-family="'DM Mono',monospace">DECISION NODE</text>
+        <text x="200" y="174" text-anchor="middle" font-size="14" font-weight="700" fill="#14532D" font-family="'Plus Jakarta Sans',sans-serif">Employment Stable?</text>
+        <!-- L2 Right -->
+        <rect x="490" y="128" width="220" height="64" rx="10" fill="#ECFDF5" stroke="#15803D" stroke-width="2"/>
+        <text x="600" y="152" text-anchor="middle" font-size="11" font-weight="600" fill="#637060" font-family="'DM Mono',monospace">DECISION NODE</text>
+        <text x="600" y="174" text-anchor="middle" font-size="14" font-weight="700" fill="#14532D" font-family="'Plus Jakarta Sans',sans-serif">Debt Ratio &lt; 40%?</text>
+        <!-- Leaf 1: Approve -->
+        <rect x="22" y="252" width="156" height="56" rx="8" fill="#DCFCE7" stroke="#15803D" stroke-width="2"/>
+        <text x="100" y="274" text-anchor="middle" font-size="11" font-weight="700" fill="#15803D" font-family="'DM Mono',monospace">LEAF NODE</text>
+        <text x="100" y="295" text-anchor="middle" font-size="13" font-weight="800" fill="#14532D" font-family="'Plus Jakarta Sans',sans-serif">✓ Approve Loan</text>
+        <!-- Leaf 2: Request -->
+        <rect x="228" y="252" width="156" height="56" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+        <text x="306" y="274" text-anchor="middle" font-size="11" font-weight="700" fill="#B45309" font-family="'DM Mono',monospace">LEAF NODE</text>
+        <text x="306" y="295" text-anchor="middle" font-size="13" font-weight="800" fill="#92400E" font-family="'Plus Jakarta Sans',sans-serif">📋 Request Docs</text>
+        <!-- Leaf 3: Request -->
+        <rect x="419" y="252" width="156" height="56" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+        <text x="497" y="274" text-anchor="middle" font-size="11" font-weight="700" fill="#B45309" font-family="'DM Mono',monospace">LEAF NODE</text>
+        <text x="497" y="295" text-anchor="middle" font-size="13" font-weight="800" fill="#92400E" font-family="'Plus Jakarta Sans',sans-serif">📋 Request Docs</text>
+        <!-- Leaf 4: Reject -->
+        <rect x="623" y="252" width="156" height="56" rx="8" fill="#FEE2E2" stroke="#B91C1C" stroke-width="2"/>
+        <text x="701" y="274" text-anchor="middle" font-size="11" font-weight="700" fill="#991B1B" font-family="'DM Mono',monospace">LEAF NODE</text>
+        <text x="701" y="295" text-anchor="middle" font-size="13" font-weight="800" fill="#991B1B" font-family="'Plus Jakarta Sans',sans-serif">✗ Reject Application</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="card" id="c2ApplicantsCard">
+    <div class="card-label">Trace the Decision Path — Three New Applicants</div>
+    <p style="font-size:14px;color:var(--ink-2);line-height:1.65;margin-bottom:16px;">For each applicant below, trace the correct path through the tree and select the model's prediction.</p>
+    <div class="applicant-row" id="applicantRow"></div>
+    <div id="c2ApplFb" class="fb"></div>
+    <div class="btn-row">
+      <button class="btn btn-green" id="c2ApplBtn" onclick="submitC2Applicants()">Check Paths</button>
+    </div>
+  </div>
+
+  <div class="card" id="c2TranspCard" style="display:none">
+    <div class="sq"><span class="sq-n">4</span>What makes a decision tree more transparent than a logistic regression model for explaining loan decisions to a bank regulator?</div>
+    <div class="opts" id="c2TranspOpts"></div>
+    <div id="c2TranspFb" class="fb"></div>
+    <div class="btn-row">
+      <button class="btn btn-green" id="c2TranspBtn" onclick="submitC2Transp()">Confirm Answer</button>
+      <button class="btn btn-outline" id="c2Next" style="display:none" onclick="go('c3')">Open Case 03 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     CASE 3 — CONFUSION MATRIX
+══════════════════════════════════════ -->
+<div id="sc-c3" class="screen">
+  <div class="case-hdr">
+    <div class="case-number-block"><div class="cnh-label">Case</div><div class="cnh-num">03</div></div>
+    <div class="case-title-block">
+      <div class="ctb-type">Confusion Matrix · Classification Evaluation</div>
+      <div class="ctb-title">Reading Model Performance</div>
+      <div class="ctb-desc">The churn prediction model has been tested on 200 customers. The results are shown below. Your job is to read and interpret the confusion matrix correctly.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Confusion Matrix — 200 Test Customers</div>
+    <div class="cm-wrap">
+      <div class="cm-grid">
+        <div class="cm-corner"></div>
+        <div class="cm-col-hdr">Predicted: Churn</div>
+        <div class="cm-col-hdr">Predicted: No Churn</div>
+        <div class="cm-row-hdr">Actually Churned</div>
+        <div class="cm-cell tp"><div class="cm-val">40</div><div class="cm-tag">True Positive</div></div>
+        <div class="cm-cell fn"><div class="cm-val">20</div><div class="cm-tag">False Negative</div></div>
+        <div class="cm-row-hdr">Actually Did Not Churn</div>
+        <div class="cm-cell fp"><div class="cm-val">15</div><div class="cm-tag">False Positive</div></div>
+        <div class="cm-cell tn"><div class="cm-val">125</div><div class="cm-tag">True Negative</div></div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:16px;">
+      <strong>Total customers in test:</strong> 200 — of which <strong>60 actually churned</strong> (40 + 20) and <strong>140 did not churn</strong> (15 + 125). Remember: not all errors are equal. Missing a churner has a different cost to incorrectly flagging someone who stays.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="qbar" id="c3qbar">
+      <div class="qd w24 active" id="c3qd1"></div>
+      <div class="qd w24" id="c3qd2"></div>
+      <div class="qd w24" id="c3qd3"></div>
+      <div class="qd w24" id="c3qd4"></div>
+      <div class="qd w24" id="c3qd5"></div>
+    </div>
+    <div id="c3QuestionArea"></div>
+    <div id="c3Feedback" class="fb"></div>
+    <div class="btn-row">
+      <button class="btn btn-green" id="c3Btn" onclick="submitC3Q()">Confirm Answer</button>
+      <button class="btn btn-outline" id="c3QNext" style="display:none" onclick="nextC3Q()">Next Question →</button>
+      <button class="btn btn-outline" id="c3CaseNext" style="display:none" onclick="go('final')">Final Station →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     FINAL STATION — MODEL SELECTION
+══════════════════════════════════════ -->
+<div id="sc-final" class="screen">
+  <div class="final-hdr">
+    <div class="fh-icon">🎯</div>
+    <div>
+      <div class="fh-label">Final Station</div>
+      <div class="fh-title">Model Selection Recommendation</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="callout">
+      <strong>New Business Scenario:</strong> A healthcare company wants to predict whether patients will miss a follow-up appointment. The outcome is binary: <strong>Yes</strong> (will miss) or <strong>No</strong> (will attend). The clinical team needs a model that can explain its predictions to nurses and doctors in plain, step-by-step terms.
+    </div>
+
+    <div class="sq"><span class="sq-n">A</span>Is this a classification or a regression problem?</div>
+    <div class="opts" id="fqaOpts"></div>
+
+    <div class="sq" id="fqbHdr" style="display:none"><span class="sq-n">B</span>Between logistic regression and a decision tree, which is better suited for explaining individual predictions to non-technical clinical staff — and why?</div>
+    <div class="opts" id="fqbOpts"></div>
+
+    <div id="finalFb" class="fb"></div>
+    <div class="btn-row">
+      <button class="btn btn-green" id="finalBtn" onclick="submitFinalQ()">Confirm Answer</button>
+      <button class="btn btn-outline" id="finalNext" style="display:none" onclick="go('scorecard')">View Scorecard →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCORECARD
+══════════════════════════════════════ -->
+<div id="sc-scorecard" class="screen">
+  <div class="score-banner">
+    <div class="sb-score">
+      <div class="sb-pct" id="sbPct">—</div>
+      <div class="sb-pts" id="sbPts">pts</div>
+    </div>
+    <div class="sb-copy">
+      <h2 id="sbTitle">Simulation Complete</h2>
+      <p id="sbMsg"></p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-label" style="margin-bottom:14px;">Case Breakdown</div>
+    <div id="caseResults"></div>
+  </div>
+  <div class="revisit" id="revisitCard">
+    <div class="card-label" style="margin-bottom:12px;">Concepts to Revisit in Module 3</div>
+    <div id="revisitItems"></div>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-green" onclick="restart()">Restart Simulation</button>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<script>
+// ════════════════════════════════════════
+// DATA
+// ════════════════════════════════════════
+const COEFFS = [
+  {name:'Monthly Price',        coeff:+0.9, maxAbs:0.9},
+  {name:'Contract Type (Monthly vs. Annual)', coeff:+0.7, maxAbs:0.9},
+  {name:'Weekly Usage Hours',   coeff:-0.8, maxAbs:0.9},
+  {name:'Customer Support Calls',coeff:+0.5, maxAbs:0.9},
+  {name:'Subscription Length (months)', coeff:-0.4, maxAbs:0.9},
+];
+
+// Case 1 Questions
+const C1_QS = [
+  { q:'Which variable most strongly <em>increases</em> the probability of churn?',
+    opts:[
+      {t:'Monthly Price (+0.9)',correct:true},
+      {t:'Contract Type — Monthly vs Annual (+0.7)'},
+      {t:'Customer Support Calls (+0.5)'},
+      {t:'Weekly Usage Hours (−0.8)'},
+    ],
+    ok:'<strong>Correct — Monthly Price (+0.9).</strong> The module states that positive coefficients increase the probability of the event (churn) and that the magnitude indicates strength of influence. Among all positive coefficients, Monthly Price has the largest value (+0.9), making it the variable that most strongly increases churn probability.',
+    err:'The correct answer is <strong>Monthly Price (+0.9)</strong>. The module states that a positive coefficient increases the probability of churn, and the magnitude indicates how strongly. Monthly Price has the largest positive coefficient (+0.9), making it the strongest driver of churn among all positive variables.',
+  },
+  { q:'Which variable most strongly <em>reduces</em> the probability of churn?',
+    opts:[
+      {t:'Subscription Length — months (−0.4)'},
+      {t:'Monthly Price (+0.9)'},
+      {t:'Weekly Usage Hours (−0.8)',correct:true},
+      {t:'Contract Type (+0.7)'},
+    ],
+    ok:'<strong>Correct — Weekly Usage Hours (−0.8).</strong> The module states that a negative coefficient decreases the probability of churn. Weekly Usage Hours has the largest magnitude among negative coefficients (−0.8 vs. −0.4 for Subscription Length), making it the strongest protective variable. Customers who watch more each week are significantly less likely to cancel.',
+    err:'The correct answer is <strong>Weekly Usage Hours (−0.8)</strong>. The module defines negative coefficients as decreasing the probability of the event. Among the two negative variables, Weekly Usage Hours has the larger absolute value (0.8 > 0.4), making it the stronger protective factor against churn.',
+  },
+  { q:'A customer has a <strong>monthly contract</strong>, makes <strong>4 support calls per week</strong>, and has been subscribed for <strong>2 months</strong>. Based on the coefficients, is their churn risk high or low — and what are the two dominant drivers?',
+    opts:[
+      {t:'Low risk — their short subscription length offsets the monthly contract and support calls.'},
+      {t:'High risk — monthly contract (+0.7) and high support calls (+0.5) both push churn probability up; only 2 months of subscription provides very limited protective effect.',correct:true},
+      {t:'High risk — primarily because of the short subscription length (−0.4 is the dominant factor here).'},
+      {t:'Moderate risk — the positive and negative coefficients largely cancel each other out.'},
+    ],
+    ok:'<strong>Correct.</strong> The customer has a monthly contract (+0.7) and high support calls (+0.5) — two positive-coefficient variables that both increase churn probability. The only protective factor is subscription length, but at just 2 months, its coefficient (−0.4) is small in both value and practical effect. The module explains that positive coefficients push probability up and that magnitude determines strength — two moderately strong positive factors dominate the single small negative one.',
+    err:'The correct answer is <strong>high risk, driven by monthly contract (+0.7) and high support calls (+0.5)</strong>. The module states positive coefficients increase churn probability. This customer has two positive-coefficient variables, while the negative one (subscription length, −0.4) is both weaker in magnitude and small in practical effect at 2 months. The two positive factors dominate.',
+  },
+  { q:'Free Write: The product team asks, "Should we focus more on pricing or on customer engagement to reduce churn?" Write a <strong>2-sentence recommendation</strong> using only this model output.',
+    isFree:true,
+  },
+];
+
+const C1_FREE_MODEL = `The model output shows that Monthly Price (+0.9) is the single strongest driver of churn — higher-priced customers are most likely to cancel — but Weekly Usage Hours (−0.8) is the strongest factor that protects against churn, meaning customers who engage more with the product are significantly less likely to leave. This suggests that while addressing pricing may be necessary, increasing customer engagement — getting customers to use the product more each week — is the most powerful lever available for reducing churn, and both strategies should be considered together rather than in isolation.`;
+const C1_FREE_MOVES = [
+  {t:'<strong>Coefficients → Business priority:</strong> "+0.9 is the largest positive coefficient" becomes "pricing is the single biggest driver pushing customers toward cancellation."'},
+  {t:'<strong>Negative coefficient → Protective factor:</strong> "−0.8 weekly usage" becomes "the more customers use the product, the less likely they are to cancel — this is our strongest retention lever."'},
+  {t:'<strong>Model limitation acknowledged:</strong> A good recommendation notes that both pricing and engagement need addressing — the model shows both matter significantly.'},
+];
+
+// Case 2 Applicants
+const C2_APPLICANTS = [
+  { id:'A', credit:720, extra:'Employment: Stable',
+    answer:'approve',
+    path:'Credit Score 720 > 650 → YES branch → Employment Stable? → YES → ✓ Approve Loan' },
+  { id:'B', credit:610, extra:'Debt Ratio: 38%',
+    answer:'request',
+    path:'Credit Score 610 is NOT > 650 → NO branch → Debt Ratio < 40%? → 38% < 40%, YES → 📋 Request Additional Documents' },
+  { id:'C', credit:585, extra:'Debt Ratio: 52%',
+    answer:'reject',
+    path:'Credit Score 585 is NOT > 650 → NO branch → Debt Ratio < 40%? → 52% is NOT < 40%, NO → ✗ Reject Application' },
+];
+const C2_OUTCOME_MAP = {approve:'✓ Approve Loan', request:'📋 Request Additional Documents', reject:'✗ Reject Application'};
+
+const C2_TRANSP_OPTS = [
+  {t:'Decision trees always produce more accurate predictions than logistic regression, which makes them inherently more credible to regulators.'},
+  {t:'The path of decisions that produced each outcome is directly visible — a regulator can follow the exact sequence of conditions (credit score threshold, employment status) that led to every individual approval or rejection.',correct:true},
+  {t:'Decision trees use simpler mathematics (no coefficients) so regulators can independently verify the calculations.'},
+  {t:'Decision trees do not require training data, making their outputs easier to audit.'},
+];
+const C2_TRANSP_OK = '<strong>Correct.</strong> The module describes decision trees as "transparent" specifically because "the prediction path is visible." A regulator can look at any rejected application and trace the exact conditions that triggered the rejection: credit score below 650, then debt ratio above 40%. This step-by-step path is interpretable by non-technical reviewers in a way that a logistic regression\'s weighted coefficient sum is not. The module explicitly contrasts this transparency as a key characteristic of decision trees.';
+const C2_TRANSP_ERR = 'The correct answer focuses on <strong>the visible decision path</strong>. The module defines the key characteristic of decision trees as transparency: "the prediction path is visible." This means every prediction can be traced step-by-step through the tree\'s nodes and branches — making it possible to explain, in plain language, exactly why each outcome was reached. Accuracy is a separate concept and not the module\'s stated reason for preferring trees in transparent contexts.';
+
+// Case 3 Questions
+const C3_QS = [
+  { q:'Looking at the confusion matrix, how many <strong>True Positives</strong> does the model have?',
+    opts:[{t:'20'},{t:'15'},{t:'40',correct:true},{t:'125'}],
+    ok:'<strong>Correct — 40 True Positives.</strong> The module defines a True Positive as "predicted yes, actually yes" — the model predicted churn AND the customer actually churned. This is the top-left cell of the confusion matrix: 40 customers.',
+    err:'The correct answer is <strong>40</strong>. The module defines a True Positive as "predicted yes, actually yes" — the model flagged a customer as likely to churn, and they did churn. This value sits in the top-left cell of the matrix (Actually Churned × Predicted Churn). The other cells are: False Negative (20), False Positive (15), True Negative (125).',
+  },
+  { q:'How many <strong>False Negatives</strong> does the model have?',
+    opts:[{t:'40'},{t:'20',correct:true},{t:'15'},{t:'125'}],
+    ok:'<strong>Correct — 20 False Negatives.</strong> The module defines a False Negative as "predicted no, actually yes" — the model predicted the customer would NOT churn, but they actually did. This is the most costly error type for a retention team: these customers left without ever receiving a retention intervention. The value is in the top-right cell: 20.',
+    err:'The correct answer is <strong>20</strong>. The module defines a False Negative as "predicted no, actually yes" — the model said a customer would stay, but they cancelled. This sits in the top-right cell (Actually Churned × Predicted No Churn). These 20 customers received no retention offer despite being genuine churners.',
+  },
+  { q:'Of the customers who actually churned, what percentage did the model correctly identify?',
+    opts:[
+      {t:'72.7% — 40 out of the 55 customers the model predicted would churn'},
+      {t:'80.0% — 40 out of 50 customers'},
+      {t:'66.7% — 40 out of the 60 customers who actually churned',correct:true},
+      {t:'73.3%'},
+    ],
+    ok:'<strong>Correct — 66.7%.</strong> Actual churners = True Positives + False Negatives = 40 + 20 = 60. Of those 60, the model correctly identified 40. 40 ÷ 60 = 66.7%. This metric (sometimes called Recall or Sensitivity) answers: "Of all the customers who actually churned, how many did we catch?" The answer is two-thirds.',
+    err:'The correct answer is <strong>66.7%</strong>. You need the denominator to be the total number of actual churners: True Positives (40) + False Negatives (20) = 60. The model correctly identified 40 of those 60. 40 ÷ 60 = 66.7%. The other options use incorrect denominators — the total predicted positives or an arbitrary total.',
+  },
+  { q:'The VP of Customer Success says: <em>"Missing churners is worse than wasting retention offers on people who won\'t churn anyway. Does this model serve us well?"</em> — Which analysis is correct?',
+    opts:[
+      {t:'Yes — the model is reliable. 125 True Negatives show it correctly clears most non-churning customers, which means very few resources are wasted.'},
+      {t:'No — the 20 False Negatives mean the model missed one-third of all actual churners. Given the VP\'s stated priority of catching churners over avoiding false alarms, this miss rate is a significant weakness.',correct:true},
+      {t:'Yes — only 15 False Positives means the model is conservative and rarely triggers unnecessary interventions.'},
+      {t:'No — the model cannot be evaluated for this purpose without calculating the RMSE.'},
+    ],
+    ok:'<strong>Correct.</strong> The module states that "not all errors are equal — missing a churner (False Negative) vs. unnecessary retention offer (False Positive) have different costs." The VP has explicitly prioritised catching churners. With 20 False Negatives out of 60 actual churners, the model misses 33% of at-risk customers — each of whom leaves without any retention intervention. This is a significant problem given the VP\'s stated priority.',
+    err:'The correct answer is <strong>No — the model misses one-third of actual churners</strong>. The module explicitly states that False Negatives and False Positives have different costs. The VP has stated that missing churners is the more costly error. With 20 False Negatives (33% of 60 actual churners missed), this model has a meaningful weakness against that priority. Strong True Negative performance is irrelevant to the VP\'s stated concern.',
+  },
+  { q:'Free Write: Translate this confusion matrix into a <strong>2-sentence briefing for the VP</strong> explaining model performance and one specific limitation.',
+    isFree:true,
+  },
+];
+
+const C3_FREE_MODEL = `Our churn prediction model correctly identified 40 of the 60 customers who actually cancelled their subscriptions, and accurately cleared 125 non-churning customers as low risk — giving an overall classification accuracy of 82.5% across the 200-customer test set. However, it missed 20 customers who went on to churn without receiving any retention intervention — representing one-third of all actual churners — which, given your stated priority of catching churners over avoiding wasted offers, is a critical limitation that would need to be addressed before this model is used to drive retention decisions at scale.`;
+const C3_FREE_MOVES = [
+  {t:'<strong>TP/TN → Business reality:</strong> "40 TP and 125 TN" becomes "caught 40 of 60 churners and correctly cleared 125 who stayed."'},
+  {t:'<strong>FN → Stakes for the VP:</strong> "20 False Negatives" becomes "20 customers left without ever receiving a retention offer — one-third of all actual churners."'},
+  {t:'<strong>Business framing:</strong> Connect the error type to the VP\'s stated priority — "given that missing churners is your primary concern" situates the finding in their decision context.'},
+];
+
+// Final Questions
+const FQA_OPTS = [
+  {t:'Regression — the model will predict a continuous numeric value such as the probability of missing.'},
+  {t:'Classification — the model predicts one of two discrete categories: the patient will miss (yes) or will attend (no).',correct:true},
+  {t:'Either would work equally well for this type of problem.'},
+];
+const FQA_OK = '<strong>Correct — Classification.</strong> The module describes logistic regression and decision trees as tools for classification problems — where the target variable has discrete categorical outcomes. "Will the patient miss their appointment: yes or no?" is a binary outcome (two categories), making this a binary classification problem. Regression predicts a continuous numerical value such as revenue or temperature — not a yes/no outcome.';
+const FQA_ERR = 'The correct answer is <strong>Classification</strong>. The module defines logistic regression as "designed for binary outcome problems — two possible results." Predicting whether a patient will miss (yes) or attend (no) is a binary classification task. Regression predicts a continuous numerical quantity, not a categorical outcome.';
+
+const FQB_OPTS = [
+  {t:'Logistic regression — it outputs probability scores (e.g., 73% chance of missing) which are intuitive and easy for clinical staff to understand.'},
+  {t:'Decision tree — because the prediction path is visible. A nurse can follow the exact conditions (e.g., distance to clinic > 20 miles? → prior missed appointments > 2?) that led to a specific patient being flagged, in plain step-by-step terms.',correct:true},
+  {t:'Both are equally explainable to non-technical staff.'},
+  {t:'Neither — clinical staff would need a statistician to interpret both models.'},
+];
+const FQB_OK = '<strong>Correct — Decision Tree.</strong> The module describes decision trees as "transparent — the prediction path is visible." For clinical staff who need to understand why a specific patient was flagged, a visible decision path (follow the branches: missed last 2 appointments? → lives more than 20 miles away? → flag as high risk) is far more accessible than a logistic regression equation with coefficients. The module also notes decision trees are "nonparametric — do not assume a specific mathematical relationship," making them more flexible and interpretable.';
+const FQB_ERR = 'The correct answer is <strong>Decision Tree</strong>. The module explicitly identifies transparency as the decision tree\'s distinguishing feature: "the prediction path is visible." For clinical staff who need plain-language explanations of individual predictions, tracing the branches of a tree is more accessible than interpreting a logistic regression coefficient output. A probability score alone doesn\'t explain why a patient was flagged.';
+
+// ════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════
+const S = {
+  c1Idx:0, c1Score:0, c1Results:[], c1Sel:null, c1Done:false,
+  c2Score:0, c2Phase:1, c2TranspSel:null, c2Done:false,
+  c3Idx:0, c3Score:0, c3Results:[], c3Sel:null, c3Done:false,
+  fPhase:1, faSel:null, fbSel:null, fScore:0, fDone:false,
+};
+
+// ════════════════════════════════════════
+// NAV
+// ════════════════════════════════════════
+const TAB_MAP = {c1:'tab-c1', c2:'tab-c2', c3:'tab-c3', final:'tab-final', scorecard:'tab-final'};
+const DONE_MAP = {c1:()=>S.c1Done, c2:()=>S.c2Done, c3:()=>S.c3Done, final:()=>S.fDone};
+
+function go(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('sc-'+id).classList.add('active');
+  updateTabs(id);
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(id==='c1') initC1();
+  if(id==='c2') initC2();
+  if(id==='c3') initC3();
+  if(id==='final') initFinal();
+  if(id==='scorecard') renderScorecard();
+}
+
+function updateTabs(id) {
+  const map = {c1:0, c2:1, c3:2, final:3, scorecard:3};
+  const idx = map[id] ?? -1;
+  ['c1','c2','c3','final'].forEach((k,i) => {
+    const tab = document.getElementById('tab-'+k);
+    tab.className = 'case-tab';
+    if(i < idx) tab.classList.add('done');
+    else if(i === idx) tab.classList.add('active');
+  });
+}
+
+// ════════════════════════════════════════
+// COEFFICIENT TABLE (init once)
+// ════════════════════════════════════════
+(function buildCoeffTable(){
+  const tbody = document.getElementById('coeffTableBody');
+  COEFFS.forEach(c=>{
+    const isPos = c.coeff > 0;
+    const barW = Math.round((Math.abs(c.coeff)/c.maxAbs)*120);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><div class="var-name">${c.name}</div></td>
+      <td><div class="coeff-val ${isPos?'pos':'neg'}">${isPos?'+':''}${c.coeff.toFixed(1)}</div></td>
+      <td><span style="font-size:12px;font-weight:600;color:${isPos?'var(--red)':'var(--blue)'};">${isPos?'↑ Increases churn':'↓ Decreases churn'}</span></td>
+      <td><div class="coeff-bar-wrap"><div class="coeff-bar ${isPos?'pos':'neg'}" style="width:${barW}px"></div></div></td>`;
+    tbody.appendChild(tr);
+  });
+})();
+
+// ════════════════════════════════════════
+// CASE 1
+// ════════════════════════════════════════
+function initC1() {
+  if(S.c1Done) return;
+  renderC1Q();
+}
+
+let c1FreeTA=null;
+
+function renderC1Q(){
+  const q = C1_QS[S.c1Idx];
+  const area = document.getElementById('c1QuestionArea');
+
+  // Update qbar
+  ['c1qd1','c1qd2','c1qd3','c1qd4'].forEach((id,i)=>{
+    const el=document.getElementById(id);
+    el.className='qd w24'+(i<S.c1Idx?(S.c1Results[i]?' done':' wrong'):i===S.c1Idx?' active':'');
+  });
+
+  if(q.isFree) {
+    area.innerHTML = `<div class="sq"><span class="sq-n">4</span>${q.q}</div>
+      <ul style="font-size:14px;color:var(--ink-2);padding-left:18px;margin:8px 0 14px;line-height:1.75;">
+        <li>Explain which variable most drives churn (reference the coefficient)</li>
+        <li>Explain which variable most protects against churn</li>
+        <li>Recommend a strategic focus</li>
+      </ul>
+      <div class="ta-wrap">
+        <textarea id="c1fta" placeholder="Write your 2-sentence recommendation here..." oninput="document.getElementById('c1wc').textContent=this.value.trim().split(/\\s+/).filter(w=>w).length+' words'"></textarea>
+        <div class="wc"><span id="c1wc">0</span> words</div>
+      </div>`;
+    document.getElementById('c1Btn').textContent = 'Show Model Answer';
+    document.getElementById('c1Btn').onclick = submitC1Free;
+  } else {
+    area.innerHTML = `<div class="sq"><span class="sq-n">${S.c1Idx+1}</span>${q.q}</div>
+      <div class="opts" id="c1opts"></div>`;
+    buildOpts('c1opts', q.opts, i=>{S.c1Sel=i;hlOpts('c1opts',i);enableBtn('c1Btn');});
+    S.c1Sel=null;
+    document.getElementById('c1Btn').textContent='Confirm Answer';
+    document.getElementById('c1Btn').onclick=submitC1Q;
+    document.getElementById('c1Btn').disabled=true;
+  }
+  document.getElementById('c1QNext').style.display='none';
+  document.getElementById('c1CaseNext').style.display='none';
+  document.getElementById('c1Feedback').className='fb';
+  document.getElementById('c1Btn').style.display='inline-flex';
+}
+
+function submitC1Q(){
+  const q = C1_QS[S.c1Idx];
+  if(q.isFree){submitC1Free();return;}
+  if(S.c1Sel===null)return;
+  lockOpts('c1opts');
+  const ok=q.opts[S.c1Sel].correct===true;
+  const ci=q.opts.findIndex(o=>o.correct);
+  markOpts('c1opts',S.c1Sel,ok,ci);
+  if(ok) S.c1Score++;
+  S.c1Results[S.c1Idx]=ok;
+  showFb('c1Feedback',ok?'ok':'err',ok?q.ok:q.err);
+  document.getElementById('c1Btn').style.display='none';
+  document.getElementById('c1qd'+(S.c1Idx+1)).className='qd w24'+(ok?' done':' wrong');
+  if(S.c1Idx<3){
+    document.getElementById('c1QNext').style.display='inline-flex';
+  } else {
+    S.c1Done=true;
+    document.getElementById('c1CaseNext').style.display='inline-flex';
+  }
+}
+
+function nextC1Q(){S.c1Idx++;renderC1Q();}
+
+function submitC1Free(){
+  const ta=document.getElementById('c1fta');
+  if(!ta||ta.value.trim().split(/\s+/).filter(w=>w).length<10){alert('Please write at least 10 words before submitting.');return;}
+  document.getElementById('c1Btn').style.display='none';
+  document.getElementById('c1qd4').className='qd w24 done';
+  const fb=document.getElementById('c1Feedback');
+  fb.className='fb show info';
+  fb.innerHTML='<strong>Response submitted.</strong> Compare your recommendation with the model answer below.';
+  // Show model answer inline
+  const area=document.getElementById('c1QuestionArea');
+  const ma=document.createElement('div');
+  ma.className='model-ans show';
+  ma.innerHTML=`<div class="ma-label">Model Answer — Compare with yours</div>
+    <div class="ma-text">${C1_FREE_MODEL}</div>
+    <div class="ma-moves"><div class="ma-move-label">Key Translation Moves</div>
+    ${C1_FREE_MOVES.map(m=>`<div class="ma-move">→ ${m.t}</div>`).join('')}</div>`;
+  area.appendChild(ma);
+  if(!S.c1Done){S.c1Done=true;}
+  document.getElementById('c1CaseNext').style.display='inline-flex';
+}
+
+// ════════════════════════════════════════
+// CASE 2
+// ════════════════════════════════════════
+function initC2(){
+  if(document.getElementById('applicantRow').children.length>0) return;
+  const row=document.getElementById('applicantRow');
+  C2_APPLICANTS.forEach((ap,i)=>{
+    const card=document.createElement('div');
+    card.className='applicant-card';
+    card.id='apcard'+i;
+    card.innerHTML=`<div class="ac-title">Applicant ${ap.id}</div>
+      <div class="ac-stat"><strong>Credit Score:</strong> ${ap.credit}</div>
+      <div class="ac-stat"><strong>${ap.extra}</strong></div>
+      <select class="ac-select" id="aps${i}">
+        <option value="">— Select outcome —</option>
+        <option value="approve">✓ Approve Loan</option>
+        <option value="request">📋 Request Additional Documents</option>
+        <option value="reject">✗ Reject Application</option>
+      </select>
+      <div class="ac-path" id="appath${i}"></div>`;
+    row.appendChild(card);
+  });
+  buildOpts('c2TranspOpts',C2_TRANSP_OPTS,i=>{S.c2TranspSel=i;hlOpts('c2TranspOpts',i);enableBtn('c2TranspBtn');});
+  document.getElementById('c2TranspBtn').disabled=true;
+}
+
+function submitC2Applicants(){
+  let allAnswered=true;
+  C2_APPLICANTS.forEach((_,i)=>{if(!document.getElementById('aps'+i).value)allAnswered=false;});
+  if(!allAnswered){alert('Please select an outcome for all three applicants.');return;}
+
+  let score=0;
+  let fbParts=[];
+  C2_APPLICANTS.forEach((ap,i)=>{
+    const sel=document.getElementById('aps'+i);
+    const val=sel.value;
+    const ok=val===ap.answer;
+    if(ok)score++;
+    sel.className='ac-select '+(ok?'correct':'incorrect');
+    const path=document.getElementById('appath'+i);
+    path.innerHTML=`<strong>Correct path:</strong><br>${ap.path}`;
+    path.className='ac-path show';
+    if(!ok)fbParts.push(`<strong>Applicant ${ap.id}:</strong> You chose "${C2_OUTCOME_MAP[val]}". Correct: "${C2_OUTCOME_MAP[ap.answer]}". ${ap.path}`);
+  });
+  S.c2Score+=score;
+  const fb=document.getElementById('c2ApplFb');
+  fb.className='fb show '+(score===3?'ok':score>=2?'warn':'err');
+  if(score===3) fb.innerHTML='<strong>All three paths traced correctly.</strong> You followed each decision node accurately through the tree.';
+  else fb.innerHTML=`<strong>${score} of 3 paths correct.</strong><br><br>${fbParts.join('<br><br>')}`;
+  document.getElementById('c2ApplBtn').disabled=true;
+  document.getElementById('c2TranspCard').style.display='block';
+  S.c2Phase=2;
+}
+
+function submitC2Transp(){
+  if(S.c2TranspSel===null)return;
+  lockOpts('c2TranspOpts');
+  const ok=C2_TRANSP_OPTS[S.c2TranspSel].correct===true;
+  const ci=C2_TRANSP_OPTS.findIndex(o=>o.correct);
+  markOpts('c2TranspOpts',S.c2TranspSel,ok,ci);
+  if(ok)S.c2Score++;
+  showFb('c2TranspFb',ok?'ok':'err',ok?C2_TRANSP_OK:C2_TRANSP_ERR);
+  document.getElementById('c2TranspBtn').style.display='none';
+  document.getElementById('c2Next').style.display='inline-flex';
+  S.c2Done=true;
+}
+
+// ════════════════════════════════════════
+// CASE 3
+// ════════════════════════════════════════
+function initC3(){
+  if(S.c3Done)return;
+  renderC3Q();
+}
+
+function renderC3Q(){
+  const q=C3_QS[S.c3Idx];
+  const area=document.getElementById('c3QuestionArea');
+  ['c3qd1','c3qd2','c3qd3','c3qd4','c3qd5'].forEach((id,i)=>{
+    const el=document.getElementById(id);
+    el.className='qd w24'+(i<S.c3Idx?(S.c3Results[i]?' done':' wrong'):i===S.c3Idx?' active':'');
+  });
+  if(q.isFree){
+    area.innerHTML=`<div class="sq"><span class="sq-n">5</span>${q.q}</div>
+      <ul style="font-size:14px;color:var(--ink-2);padding-left:18px;margin:8px 0 14px;line-height:1.75;">
+        <li>Summarise what the model did well (True Positives and True Negatives)</li>
+        <li>Highlight the key limitation in terms the VP cares about (False Negatives)</li>
+      </ul>
+      <div class="ta-wrap">
+        <textarea id="c3fta" placeholder="Write your 2-sentence briefing here..." oninput="document.getElementById('c3wc').textContent=this.value.trim().split(/\\s+/).filter(w=>w).length+' words'"></textarea>
+        <div class="wc"><span id="c3wc">0</span> words</div>
+      </div>`;
+    document.getElementById('c3Btn').textContent='Show Model Answer';
+    document.getElementById('c3Btn').onclick=submitC3Free;
+    document.getElementById('c3Btn').disabled=false;
+  } else {
+    area.innerHTML=`<div class="sq"><span class="sq-n">${S.c3Idx+1}</span>${q.q}</div>
+      <div class="opts" id="c3opts"></div>`;
+    buildOpts('c3opts',q.opts,i=>{S.c3Sel=i;hlOpts('c3opts',i);enableBtn('c3Btn');});
+    S.c3Sel=null;
+    document.getElementById('c3Btn').textContent='Confirm Answer';
+    document.getElementById('c3Btn').onclick=submitC3Q;
+    document.getElementById('c3Btn').disabled=true;
+  }
+  document.getElementById('c3QNext').style.display='none';
+  document.getElementById('c3CaseNext').style.display='none';
+  document.getElementById('c3Feedback').className='fb';
+  document.getElementById('c3Btn').style.display='inline-flex';
+}
+
+function submitC3Q(){
+  const q=C3_QS[S.c3Idx];
+  if(q.isFree){submitC3Free();return;}
+  if(S.c3Sel===null)return;
+  lockOpts('c3opts');
+  const ok=q.opts[S.c3Sel].correct===true;
+  const ci=q.opts.findIndex(o=>o.correct);
+  markOpts('c3opts',S.c3Sel,ok,ci);
+  if(ok)S.c3Score++;
+  S.c3Results[S.c3Idx]=ok;
+  showFb('c3Feedback',ok?'ok':'err',ok?q.ok:q.err);
+  document.getElementById('c3Btn').style.display='none';
+  document.getElementById('c3qd'+(S.c3Idx+1)).className='qd w24'+(ok?' done':' wrong');
+  if(S.c3Idx<4){
+    document.getElementById('c3QNext').style.display='inline-flex';
+  } else {
+    S.c3Done=true;
+    document.getElementById('c3CaseNext').style.display='inline-flex';
+  }
+}
+
+function nextC3Q(){S.c3Idx++;renderC3Q();}
+
+function submitC3Free(){
+  const ta=document.getElementById('c3fta');
+  if(!ta||ta.value.trim().split(/\s+/).filter(w=>w).length<10){alert('Please write at least 10 words.');return;}
+  document.getElementById('c3Btn').style.display='none';
+  document.getElementById('c3qd5').className='qd w24 done';
+  const fb=document.getElementById('c3Feedback');
+  fb.className='fb show info';
+  fb.innerHTML='<strong>Briefing submitted.</strong> Compare your response with the model answer below.';
+  const area=document.getElementById('c3QuestionArea');
+  const ma=document.createElement('div');
+  ma.className='model-ans show';
+  ma.innerHTML=`<div class="ma-label">Model Answer — Compare with yours</div>
+    <div class="ma-text">${C3_FREE_MODEL}</div>
+    <div class="ma-moves"><div class="ma-move-label">Key Translation Moves</div>
+    ${C3_FREE_MOVES.map(m=>`<div class="ma-move">→ ${m.t}</div>`).join('')}</div>`;
+  area.appendChild(ma);
+  S.c3Done=true;
+  document.getElementById('c3CaseNext').style.display='inline-flex';
+}
+
+// ════════════════════════════════════════
+// FINAL STATION
+// ════════════════════════════════════════
+function initFinal(){
+  if(document.getElementById('fqaOpts').children.length>0)return;
+  buildOpts('fqaOpts',FQA_OPTS,i=>{S.faSel=i;hlOpts('fqaOpts',i);enableBtn('finalBtn');});
+  document.getElementById('finalBtn').disabled=true;
+}
+
+function submitFinalQ(){
+  if(S.fPhase===1){
+    if(S.faSel===null)return;
+    lockOpts('fqaOpts');
+    const ok=FQA_OPTS[S.faSel].correct===true;
+    const ci=FQA_OPTS.findIndex(o=>o.correct);
+    markOpts('fqaOpts',S.faSel,ok,ci);
+    if(ok)S.fScore++;
+    // Reveal Q B
+    document.getElementById('fqbHdr').style.display='flex';
+    buildOpts('fqbOpts',FQB_OPTS,i=>{S.fbSel=i;hlOpts('fqbOpts',i);document.getElementById('finalBtn').disabled=false;});
+    showFb('finalFb',ok?'ok':'err',ok?FQA_OK:FQA_ERR);
+    document.getElementById('finalBtn').disabled=true;
+    S.fPhase=2;
+  } else {
+    if(S.fbSel===null)return;
+    lockOpts('fqbOpts');
+    const ok=FQB_OPTS[S.fbSel].correct===true;
+    const ci=FQB_OPTS.findIndex(o=>o.correct);
+    markOpts('fqbOpts',S.fbSel,ok,ci);
+    if(ok)S.fScore++;
+    showFb('finalFb',ok?'ok':'err',ok?FQB_OK:FQB_ERR);
+    document.getElementById('finalBtn').style.display='none';
+    document.getElementById('finalNext').style.display='inline-flex';
+    S.fDone=true;
+  }
+}
+
+// ════════════════════════════════════════
+// SCORECARD
+// ════════════════════════════════════════
+function renderScorecard(){
+  const maxes=[3,4,4,2];
+  const scores=[S.c1Score,S.c2Score,S.c3Score,S.fScore];
+  const total=maxes.reduce((a,b)=>a+b,0);
+  const earned=scores.reduce((a,b)=>a+b,0);
+  const pct=Math.round((earned/total)*100);
+
+  document.getElementById('sbPct').textContent=pct+'%';
+  document.getElementById('sbPts').textContent=earned+'/'+total+' pts';
+
+  const msgs=[
+    ['Excellent — strong command of predictive model interpretation.','You correctly interpreted logistic regression coefficients, traced decision tree paths, read a confusion matrix, and applied model selection criteria from Module 3.'],
+    ['Good work — review the areas highlighted below.','You demonstrated solid understanding in most areas. Revisit the concepts flagged in the breakdown.'],
+    ['Solid start — return to the module sections below before continuing.','Focus on the specific concepts flagged below and re-read the corresponding module sections.'],
+    ['Revisit Module 3 before continuing to Module 4.','Take time to review the module content, particularly the sections flagged below.'],
+  ];
+  const level=pct>=88?0:pct>=70?1:pct>=50?2:3;
+  document.getElementById('sbTitle').textContent=msgs[level][0];
+  document.getElementById('sbMsg').textContent=msgs[level][1];
+
+  const cases=[
+    {name:'Case 01 — Logistic Regression',  detail:'Coefficient interpretation, direction of influence, free-text recommendation'},
+    {name:'Case 02 — Decision Tree',         detail:'Decision path tracing, transparency vs. logistic regression, node structure'},
+    {name:'Case 03 — Confusion Matrix',      detail:'TP/FN/FP/TN identification, recall calculation, error cost analysis, VP briefing'},
+    {name:'Final Station — Model Selection', detail:'Classification vs. regression; explainability criteria for non-technical audiences'},
+  ];
+  let html='',revisit=[];
+  cases.forEach((c,i)=>{
+    const sp=scores[i]/maxes[i];
+    const icon=sp>=.9?'✅':sp>=.6?'⚠️':'❌';
+    const cls=sp>=.9?'p':sp>=.6?'w':'f';
+    if(sp<.9)revisit.push(c.detail);
+    html+=`<div class="case-result">
+      <div class="cr-icon">${icon}</div>
+      <div class="cr-info"><div class="cr-name">${c.name}</div><div class="cr-detail">${c.detail}</div></div>
+      <div class="cr-score ${cls}">${scores[i]}/${maxes[i]}</div>
+    </div>`;
+  });
+  document.getElementById('caseResults').innerHTML=html;
+
+  if(revisit.length>0){
+    document.getElementById('revisitCard').className='revisit show';
+    document.getElementById('revisitItems').innerHTML=revisit.map(r=>`<div class="ri">📖 ${r}</div>`).join('');
+  }
+}
+
+function restart(){
+  Object.assign(S,{
+    c1Idx:0,c1Score:0,c1Results:[],c1Sel:null,c1Done:false,
+    c2Score:0,c2Phase:1,c2TranspSel:null,c2Done:false,
+    c3Idx:0,c3Score:0,c3Results:[],c3Sel:null,c3Done:false,
+    fPhase:1,faSel:null,fbSel:null,fScore:0,fDone:false,
+  });
+  // Reset Case 1
+  document.getElementById('c1QuestionArea').innerHTML='';
+  document.getElementById('c1Feedback').className='fb';
+  document.getElementById('c1Btn').disabled=false;
+  document.getElementById('c1Btn').style.display='inline-flex';
+  // Reset Case 2
+  document.getElementById('applicantRow').innerHTML='';
+  document.getElementById('c2ApplFb').className='fb';
+  document.getElementById('c2TranspCard').style.display='none';
+  document.getElementById('c2TranspOpts').innerHTML='';
+  document.getElementById('c2TranspFb').className='fb';
+  document.getElementById('c2TranspBtn').style.display='inline-flex';
+  document.getElementById('c2ApplBtn').disabled=false;
+  document.getElementById('c2Next').style.display='none';
+  // Reset Case 3
+  document.getElementById('c3QuestionArea').innerHTML='';
+  document.getElementById('c3Feedback').className='fb';
+  document.getElementById('c3Btn').disabled=false;
+  document.getElementById('c3Btn').style.display='inline-flex';
+  // Reset Final
+  document.getElementById('fqaOpts').innerHTML='';
+  document.getElementById('fqbOpts').innerHTML='';
+  document.getElementById('fqbHdr').style.display='none';
+  document.getElementById('finalFb').className='fb';
+  document.getElementById('finalBtn').style.display='inline-flex';
+  document.getElementById('finalNext').style.display='none';
+  // Reset Scorecard
+  document.getElementById('revisitCard').className='revisit';
+  go('welcome');
+}
+
+// ════════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════════
+function buildOpts(cid, opts, cb){
+  const c=document.getElementById(cid);
+  c.innerHTML='';
+  opts.forEach((o,i)=>{
+    const btn=document.createElement('button');
+    btn.className='opt';
+    btn.innerHTML=`<span class="opt-ltr">${String.fromCharCode(65+i)}</span><span>${o.t}</span>`;
+    btn.onclick=()=>{if(btn.disabled)return;cb(i);};
+    c.appendChild(btn);
+  });
+}
+function hlOpts(cid,idx){
+  document.querySelectorAll('#'+cid+' .opt').forEach((b,i)=>b.classList.toggle('sel',i===idx));
+}
+function lockOpts(cid){
+  document.querySelectorAll('#'+cid+' .opt').forEach(b=>b.disabled=true);
+}
+function markOpts(cid,sel,ok,ci){
+  document.querySelectorAll('#'+cid+' .opt').forEach((b,i)=>{
+    b.classList.remove('sel');
+    if(i===sel) b.classList.add(ok?'correct':'incorrect');
+    if(i===ci&&!ok) b.classList.add('show-c');
+  });
+}
+function showFb(id,type,html){
+  const el=document.getElementById(id);
+  el.className='fb'+(type?' show '+type:'');
+  el.innerHTML=html;
+}
+function enableBtn(id){
+  const el=document.getElementById(id);
+  if(el) el.disabled=false;
+}
+</script>
+</body>
+</html>
